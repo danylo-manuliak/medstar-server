@@ -1,73 +1,54 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Medstar — Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS backend for Medstar, a web app where users register, confirm their email and fill in a personal profile (photo, gender, date of birth and body parameters) that the frontend uses for a 3D visualisation.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- **Registration and login**: passwords hashed with bcrypt, JWT access and refresh tokens, refresh tokens stored in MongoDB, logout
+- **Email confirmation**: a 4-digit code is emailed through Gmail (Nodemailer + Google OAuth2) and can be sent again
+- **Password change**
+- **Profile setup**: photo upload (Multer), personal details (gender, date of birth, body parameters), with completion flags (`isPhotoLoaded`, `isDetailGiven`)
+- **Static hosting**: uploaded photos are served from `/uploads`, and the built frontend from `/build`
+- Validation with class-validator, custom logger
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech stack
 
-## Installation
+NestJS · TypeScript · MongoDB (Mongoose) · JWT · bcrypt · Nodemailer · Google APIs · Multer · class-validator
 
-```bash
-$ npm install
-```
+## Data model
 
-## Running the app
+| Collection | Contents |
+|---|---|
+| `User` | email, password hash, full name, email confirmation state and code, link to identity |
+| `UserIdentity` | photo and details flags, gender, date of birth, body parameters |
+| `Authentication` | refresh token for each user |
 
-```bash
-# development
-$ npm run start
+## API
 
-# watch mode
-$ npm run start:dev
+| Method | Route | Description |
+|---|---|---|
+| `POST` | `/auth/registration` | Register and send a confirmation code |
+| `POST` | `/auth/confirm` | Confirm the email with the code |
+| `POST` | `/auth/regenerete-code-email` | Send a new code |
+| `POST` | `/auth/login` | Log in |
+| `POST` | `/auth/logout` | Log out |
+| `POST` | `/auth/add-photo` | Upload a profile photo |
+| `POST` | `/auth/add-details` | Save profile details |
+| `POST` | `/auth/change-password` | Change the password |
+| `POST` | `/useridentity/get-identity` | Get the user's profile |
 
-# production mode
-$ npm run start:prod
-```
-
-## Test
+## Getting started
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+# create a .env file with the variables below
+npm run start:dev
 ```
 
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+| Variable | Description |
+|---|---|
+| `MONGO_LINK` | MongoDB connection string |
+| `JWT_SECRET` | JWT signing secret |
+| `APP_PORT` | HTTP port |
+| `APP_ENV` | Environment |
+| `GMAIL_ADDRESS`, `APP_NAME`, `APP_PASSWORD` | Gmail sender settings |
