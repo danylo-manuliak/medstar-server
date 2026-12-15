@@ -41,7 +41,7 @@ NestJS · TypeScript · MongoDB (Mongoose) · JWT · bcrypt · Nodemailer · Goo
 
 ```bash
 npm install
-# create a .env file with the variables below
+cp .env.example .env   # fill in the values
 npm run start:dev
 ```
 
